@@ -37,7 +37,7 @@ import {
   Check,
 } from "lucide-react";
 import type { Task, Lead, Tag } from "@/lib/types";
-import { formatInAppTimezone, isOverdueNextDayInAppTimezone } from "@/lib/timezone";
+import { formatInAppTimezone, isOverdueNextDayInAppTimezone, dateOnlyToUtcIso, utcIsoToDateOnly, formatTaskDueDate } from "@/lib/timezone";
 import { cn } from "@/lib/utils";
 
 interface TaskDetailProps {
@@ -178,7 +178,7 @@ export function TaskDetail({ taskId, open, onOpenChange, onUpdate }: TaskDetailP
     setEditForm({
       title: task.title || "",
       description: task.description || "",
-      due_date: task.due_date ? new Date(task.due_date).toISOString().slice(0, 10) : "",
+      due_date: task.due_date ? utcIsoToDateOnly(task.due_date) : "",
       scheduled_at: task.scheduled_at ? new Date(task.scheduled_at).toISOString().slice(0, 16) : "",
       start_time: task.start_time || "",
       end_time: task.end_time || "",
@@ -204,7 +204,7 @@ export function TaskDetail({ taskId, open, onOpenChange, onUpdate }: TaskDetailP
         type: editForm.type,
         start_time: editForm.start_time || null,
         end_time: editForm.end_time || null,
-        due_date: editForm.due_date ? new Date(editForm.due_date).toISOString() : null,
+        due_date: editForm.due_date ? dateOnlyToUtcIso(editForm.due_date) : null,
         scheduled_at: editForm.scheduled_at ? new Date(editForm.scheduled_at).toISOString() : null,
       })
       .eq("id", task.id);
@@ -429,9 +429,7 @@ export function TaskDetail({ taskId, open, onOpenChange, onUpdate }: TaskDetailP
                         <div className="flex-1">
                           <p className="text-sm font-medium">Data limite</p>
                           <p className="text-xs text-muted-foreground">
-                            {formatInAppTimezone(task.due_date, {
-                              dateStyle: "long",
-                            })}
+                            {formatTaskDueDate(task.due_date)}
                           </p>
                         </div>
                       </div>

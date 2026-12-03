@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import type { Task } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { formatInAppTimezone, isOverdueNextDayInAppTimezone } from "@/lib/timezone";
+import { formatInAppTimezone, isOverdueNextDayInAppTimezone, utcIsoToDateOnly, dateOnlyToUtcIso } from "@/lib/timezone";
 
 interface TimelineViewProps {
   initialTasks: (Task & { leads: { name: string; email: string; company: string | null } | null })[];
@@ -107,7 +107,7 @@ export function TimelineView({ initialTasks, userId }: TimelineViewProps) {
       // Para tasks regulares com start_time e due_date
       if (!task.start_time || !task.due_date) return false;
       
-      const taskDate = formatDateForQuery(new Date(task.due_date));
+      const taskDate = utcIsoToDateOnly(task.due_date);
       const selectedDateStr = formatDateForQuery(selectedDate);
       
       if (taskDate !== selectedDateStr) return false;
@@ -122,7 +122,7 @@ export function TimelineView({ initialTasks, userId }: TimelineViewProps) {
     setEditForm({
       title: task.title || "",
       description: task.description || "",
-      due_date: task.due_date ? new Date(task.due_date).toISOString().slice(0, 10) : "",
+      due_date: task.due_date ? utcIsoToDateOnly(task.due_date) : "",
       scheduled_at: task.scheduled_at ? new Date(task.scheduled_at).toISOString().slice(0, 16) : "",
       start_time: task.start_time || "",
       end_time: task.end_time || "",
@@ -147,7 +147,7 @@ export function TimelineView({ initialTasks, userId }: TimelineViewProps) {
       start_time: editForm.start_time || null,
       end_time: editForm.end_time || null,
       note: editForm.note || null,
-      due_date: editForm.due_date ? new Date(editForm.due_date).toISOString() : null,
+      due_date: editForm.due_date ? dateOnlyToUtcIso(editForm.due_date) : null,
       scheduled_at: editForm.scheduled_at ? new Date(editForm.scheduled_at).toISOString() : null,
     };
 

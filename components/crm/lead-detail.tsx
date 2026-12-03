@@ -73,7 +73,7 @@ import { CallbackModal } from "@/components/crm/callback-modal";
 import { MeetingModal } from "@/components/crm/meeting-modal";
 import { MarkLostDialog } from "@/components/crm/mark-lost-dialog";
 import { MarkFinishedDialog } from "@/components/crm/mark-finished-dialog";
-import { formatInAppTimezone, isOverdueNextDayInAppTimezone } from "@/lib/timezone";
+import { formatInAppTimezone, formatTaskDueDate, dateOnlyToUtcIso, isOverdueNextDayInAppTimezone } from "@/lib/timezone";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -417,7 +417,7 @@ export function LeadDetail({
         title: newTaskTitle,
         type: "manual",
         status: "pending",
-        due_date: newTaskDueDate || null,
+        due_date: newTaskDueDate ? dateOnlyToUtcIso(newTaskDueDate) : null,
         start_time: newTaskStartTime || null,
         end_time: endTime || null,
         assigned_to: user?.id,
@@ -1687,8 +1687,8 @@ export function LeadDetail({
                     <Label className="text-xs">Data</Label>
                     <Input
                       type="date"
-                      value={newTaskDueDate.split('T')[0] || ''}
-                      onChange={(e) => setNewTaskDueDate(e.target.value ? `${e.target.value}T00:00` : '')}
+                      value={newTaskDueDate.slice(0, 10)}
+                      onChange={(e) => setNewTaskDueDate(e.target.value)}
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1760,7 +1760,7 @@ export function LeadDetail({
                       )}
                       {task.due_date && !task.scheduled_at && (
                         <p className="text-xs text-muted-foreground">
-                          {formatDate(task.due_date)}
+                          {formatTaskDueDate(task.due_date)}
                           {task.start_time && ` - ${task.start_time}`}
                           {task.end_time && ` até ${task.end_time}`}
                         </p>

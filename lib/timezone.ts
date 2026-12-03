@@ -139,6 +139,44 @@ export function nowInAppTimezone(): Date {
 }
 
 /**
+ * Dia escolhido no calendário (YYYY-MM-DD) → instante UTC no meio-dia do Pacífico.
+ * Meia-noite UTC vira o dia anterior em qualquer fuso dos EUA.
+ */
+export function dateOnlyToUtcIso(dateStr: string): string {
+  const day = dateStr.slice(0, 10);
+  return wallTimeInAppTimezoneToUtc(day, "12:00").toISOString();
+}
+
+/**
+ * Instante salvo → YYYY-MM-DD do dia que o usuário marcou.
+ * Registros antigos em meia-noite UTC usam a data UTC (o dia digitado).
+ */
+export function utcIsoToDateOnly(value: Date | string): string {
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "";
+  if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0) {
+    const iso = typeof value === "string" ? value : d.toISOString();
+    const match = iso.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (match) return match[1];
+  }
+  return toDateStringInAppTimezone(d);
+}
+
+/** Exibe o dia da task sem deslocar para o dia anterior no fuso dos EUA. */
+export function formatTaskDueDate(value: Date | string): string {
+  const day = utcIsoToDateOnly(value);
+  if (!day) return "";
+  const [year, month, date] = day.split("-").map((n) => parseInt(n, 10));
+  const stable = new Date(Date.UTC(year, month - 1, date, 12, 0, 0));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(stable);
+}
+
+/**
  * Converte uma data UTC para string de data no formato YYYY-MM-DD no timezone da app
  */
 export function toDateStringInAppTimezone(date: Date | string): string {
@@ -179,7 +217,7 @@ export function isOverdueNextDayInAppTimezone(
   now: Date = new Date()
 ): boolean {
   if (!taskDateLike) return false;
-  const taskDay = toDateStringInAppTimezone(taskDateLike);
+  const taskDay = utcIsoToDateOnly(taskDateLike);
   const nowDay = toDateStringInAppTimezone(now);
   return nowDay > taskDay;
 }

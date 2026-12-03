@@ -20,7 +20,7 @@ import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Pencil, X, 
 import { createClient } from "@/lib/supabase/client";
 import type { Task, Meeting } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { formatInAppTimezone } from "@/lib/timezone";
+import { formatInAppTimezone, utcIsoToDateOnly, dateOnlyToUtcIso } from "@/lib/timezone";
 
 interface CalendarViewProps {
   initialTasks: (Task & { leads: { name: string; email: string; company: string | null } | null })[];
@@ -94,8 +94,7 @@ export function CalendarView({ initialTasks, initialMeetings, userId }: Calendar
         return taskDate === dateStr;
       }
       if (task.due_date) {
-        const taskDate = formatDateForQuery(new Date(task.due_date));
-        return taskDate === dateStr;
+        return utcIsoToDateOnly(task.due_date) === dateStr;
       }
       return false;
     });
@@ -133,7 +132,7 @@ export function CalendarView({ initialTasks, initialMeetings, userId }: Calendar
     setEditForm({
       title: task.title || "",
       description: task.description || "",
-      due_date: task.due_date ? new Date(task.due_date).toISOString().slice(0, 10) : "",
+      due_date: task.due_date ? utcIsoToDateOnly(task.due_date) : "",
       scheduled_at: task.scheduled_at ? new Date(task.scheduled_at).toISOString().slice(0, 16) : "",
       start_time: task.start_time || "",
       end_time: task.end_time || "",
@@ -161,7 +160,7 @@ export function CalendarView({ initialTasks, initialMeetings, userId }: Calendar
       start_time: editForm.start_time || null,
       end_time: editForm.end_time || null,
       note: editForm.note || null,
-      due_date: editForm.due_date ? new Date(editForm.due_date).toISOString() : null,
+      due_date: editForm.due_date ? dateOnlyToUtcIso(editForm.due_date) : null,
       scheduled_at: editForm.scheduled_at ? new Date(editForm.scheduled_at).toISOString() : null,
     };
 

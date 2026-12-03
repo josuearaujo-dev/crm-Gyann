@@ -26,8 +26,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { Task } from "@/lib/types";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { dateOnlyToUtcIso, formatTaskDueDate, utcIsoToDateOnly } from "@/lib/timezone";
 
 interface TasksTableProps {
   initialTasks: (Task & { 
@@ -79,7 +78,7 @@ export function TasksTable({ initialTasks }: TasksTableProps) {
     setEditForm({
       title: task.title || "",
       description: task.description || "",
-      due_date: task.due_date ? new Date(task.due_date).toISOString().slice(0, 10) : "",
+      due_date: task.due_date ? utcIsoToDateOnly(task.due_date) : "",
       scheduled_at: task.scheduled_at ? new Date(task.scheduled_at).toISOString().slice(0, 16) : "",
       start_time: task.start_time || "",
       end_time: task.end_time || "",
@@ -99,7 +98,7 @@ export function TasksTable({ initialTasks }: TasksTableProps) {
       start_time: editForm.start_time || null,
       end_time: editForm.end_time || null,
       note: editForm.note || null,
-      due_date: editForm.due_date ? new Date(editForm.due_date).toISOString() : null,
+      due_date: editForm.due_date ? dateOnlyToUtcIso(editForm.due_date) : null,
       scheduled_at: editForm.scheduled_at ? new Date(editForm.scheduled_at).toISOString() : null,
     };
 
@@ -312,7 +311,7 @@ export function TasksTable({ initialTasks }: TasksTableProps) {
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
                           <span>
-                            {format(new Date(task.due_date), "dd MMM yyyy", { locale: ptBR })}
+                            {formatTaskDueDate(task.due_date)}
                           </span>
                         </div>
                       ) : (
